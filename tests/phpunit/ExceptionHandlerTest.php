@@ -56,6 +56,24 @@ class ExceptionHandlerTest extends TestCase
                 new RuntimeException('No such table "test"'),
                 'INSERT INTO test VALUES (1), (2)',
             ],
+            'ODBC 4 driver prefix is stripped' => [
+                RuntimeException::class,
+                'Error "odbc_exec(): SQL error: SQL compilation error: syntax error, SQL state 42000 in SQLExecDirect"'
+                . ' while executing query "test"',
+                new Exception(
+                    'odbc_exec(): SQL error: [Snowflake][Snowflake ODBC Driver][Snowflake] SQL compilation error:'
+                    . ' syntax error, SQL state 42000 in SQLExecDirect',
+                ),
+                'test',
+            ],
+            'ODBC 4 string too long' => [
+                StringTooLongException::class,
+                'String \'Lorem ipsum\' cannot be inserted because it\'s bigger than column size',
+                new Exception(
+                    '[Snowflake][Snowflake ODBC Driver] String \'Lorem ipsum\' is too long for column "xy"'
+                    . ' SQL state 22000. Failed.',
+                ),
+            ],
         ];
     }
 }

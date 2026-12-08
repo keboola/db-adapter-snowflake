@@ -56,6 +56,9 @@ class DSNBuilder
         $dsn = 'Driver=SnowflakeDSIIDriver;Server=' . $options['host'];
         $dsn .= ';Port=' . $port;
         $dsn .= ';Tracing=' . $tracing;
+        // Use the host exactly as given, as driver 3.x did; driver 4.x would rewrite "_" to "-"
+        // in the host it derives from the account (breaks Private Link hosts with underscores).
+        $dsn .= ';preserve_underscores_in_hostname=true';
 
         if (isset($options['loginTimeout'])) {
             $dsn .= ';Login_timeout=' . (int) $options['loginTimeout'];

@@ -52,7 +52,8 @@ FFdzKwQdMPWGCJTt0KdMw2s=
         ]);
 
         self::assertEquals(
-            'Driver=SnowflakeDSIIDriver;Server=host;Port=443;Tracing=0;Database="db";Warehouse="whh";Role="role"',
+            'Driver=SnowflakeDSIIDriver;Server=host;Port=443;Tracing=0;preserve_underscores_in_hostname=true;'
+            . 'Database="db";Warehouse="whh";Role="role"',
             $dsn,
         );
     }
@@ -71,6 +72,7 @@ FFdzKwQdMPWGCJTt0KdMw2s=
         ]);
 
         $pattern = '/^Driver=SnowflakeDSIIDriver;Server=host;Port=443;Tracing=0;'
+            . 'preserve_underscores_in_hostname=true;'
             . 'Database="database";Warehouse="warehouse";Role="role";'
             . 'AUTHENTICATOR=SNOWFLAKE_JWT;'
             . 'PRIV_KEY_FILE=\/tmp\/snowflake_private_key_([a-zA-Z0-9]*).p8;'
