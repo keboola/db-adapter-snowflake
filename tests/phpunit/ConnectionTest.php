@@ -18,7 +18,8 @@ class ConnectionTest extends TestCase
         $connection = new Connection([
             'host' => getenv('SNOWFLAKE_HOST'),
             'user' => getenv('SNOWFLAKE_USER'),
-            'password' => getenv('SNOWFLAKE_PASSWORD'),
+            'password' => '',
+            'privateKey' => getenv('SNOWFLAKE_PRIVATEKEY'),
             'database' => getenv('SNOWFLAKE_DATABASE'),
         ]);
         $this->assertInstanceOf(Connection::class, $connection);
@@ -46,7 +47,8 @@ class ConnectionTest extends TestCase
         $config = [
             'host' => getenv('SNOWFLAKE_HOST'),
             'user' => getenv('SNOWFLAKE_USER'),
-            'password' => getenv('SNOWFLAKE_PASSWORD'),
+            'password' => '',
+            'privateKey' => getenv('SNOWFLAKE_PRIVATEKEY'),
             'database' => $invalidDatabase,
         ];
         $connection = new Connection($config);
@@ -67,7 +69,8 @@ class ConnectionTest extends TestCase
         $config = [
             'host' => getenv('SNOWFLAKE_HOST'),
             'user' => getenv('SNOWFLAKE_USER'),
-            'password' => getenv('SNOWFLAKE_PASSWORD'),
+            'password' => '',
+            'privateKey' => getenv('SNOWFLAKE_PRIVATEKEY'),
             'database' => getenv('SNOWFLAKE_DATABASE'),
             'schema' => $invalidSchema,
         ];
@@ -90,7 +93,8 @@ class ConnectionTest extends TestCase
         new Connection([
             'host' => getenv('SNOWFLAKE_HOST'),
             'user' => getenv('SNOWFLAKE_USER'),
-            'password' => getenv('SNOWFLAKE_PASSWORD'),
+            'password' => '',
+            'privateKey' => getenv('SNOWFLAKE_PRIVATEKEY'),
             'someRandomParameter' => false,
             'otherRandomParameter' => false,
             'value',
@@ -104,7 +108,8 @@ class ConnectionTest extends TestCase
 
         new Connection([
             'host' => getenv('SNOWFLAKE_HOST'),
-            'password' => getenv('SNOWFLAKE_PASSWORD'),
+            'password' => '',
+            'privateKey' => getenv('SNOWFLAKE_PRIVATEKEY'),
         ]);
     }
 
@@ -113,7 +118,8 @@ class ConnectionTest extends TestCase
         $connection = new Connection([
             'host' => getenv('SNOWFLAKE_HOST'),
             'user' => getenv('SNOWFLAKE_USER'),
-            'password' => getenv('SNOWFLAKE_PASSWORD'),
+            'password' => '',
+            'privateKey' => getenv('SNOWFLAKE_PRIVATEKEY'),
         ]);
         $reflection = new ReflectionClass($connection);
         $connectionProperty = $reflection->getProperty('connection');
@@ -130,7 +136,8 @@ class ConnectionTest extends TestCase
         $connection = new Connection([
             'host' => getenv('SNOWFLAKE_HOST'),
             'user' => getenv('SNOWFLAKE_USER'),
-            'password' => getenv('SNOWFLAKE_PASSWORD'),
+            'password' => '',
+            'privateKey' => getenv('SNOWFLAKE_PRIVATEKEY'),
             'database' => getenv('SNOWFLAKE_DATABASE'),
             'warehouse' => getenv('SNOWFLAKE_WAREHOUSE'),
             'runId' => 'runIdValue',

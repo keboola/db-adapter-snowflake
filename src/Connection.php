@@ -184,6 +184,21 @@ class Connection
      */
     private function executeStatement(string $sql, array $bind = [])
     {
+        if ($bind === []) {
+            // Without bound parameters the statement goes through SQLExecDirect. The ODBC 4 driver
+            // describes the result set at SQLPrepare time differently from the one it returns after
+            // SQLExecute (DESC TABLE: 16 columns vs 13), and PHP's odbc extension keeps the
+            // prepare-time description, so fields are read at shifted positions.
+            // https://github.com/snowflakedb/drivers/issues/1409
+            $stmt = odbc_exec($this->connection, $sql);
+            if ($stmt === false) {
+                throw new RuntimeException(
+                    odbc_errormsg($this->connection) ?: 'ODBC execute failed',
+                );
+            }
+            return $stmt;
+        }
+
         $stmt = odbc_prepare($this->connection, $sql);
         if ($stmt === false) {
             throw new RuntimeException(

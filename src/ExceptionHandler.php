@@ -14,11 +14,16 @@ use Throwable;
 
 class ExceptionHandler
 {
+    // ODBC 4.x prefixes every diagnostic with the vendor and component.
+    private const DRIVER_PREFIX_PATTERN = '/\[Snowflake\]\[Snowflake ODBC Driver\](?:\[Snowflake\])?\s?/';
+
     public function handleException(Throwable $e, ?string $sql = null): void
     {
+        $message = (string) preg_replace(self::DRIVER_PREFIX_PATTERN, '', $e->getMessage());
+
         $pattern = "/String \'([^\']*)\' is too long .* SQL state 22000/";
         $matches = null;
-        if (preg_match($pattern, $e->getMessage(), $matches)) {
+        if (preg_match($pattern, $message, $matches)) {
             array_shift($matches); // remove the whole string from matches
             throw new StringTooLongException(vsprintf(
                 "String '%s' cannot be inserted because it's bigger than column size",
@@ -28,7 +33,7 @@ class ExceptionHandler
 
         $pattern = '/Statement reached its statement or warehouse timeout of ([0-9]+) second.* SQL state 57014/';
         $matches = null;
-        if (preg_match($pattern, $e->getMessage(), $matches)) {
+        if (preg_match($pattern, $message, $matches)) {
             array_shift($matches); // remove the whole string from matches
             throw new WarehouseTimeoutReached(vsprintf(
                 'Query reached its timeout %d second(s)',
@@ -36,7 +41,7 @@ class ExceptionHandler
             ));
         }
 
-        if ($sql && strpos($e->getMessage(), 'Object does not exist')) {
+        if ($sql && strpos($message, 'Object does not exist')) {
             throw new CannotAccessObjectException(
                 sprintf('Cannot access object or it does not exist. Executing query "%s"', $sql),
             );
@@ -44,7 +49,7 @@ class ExceptionHandler
 
         if ($sql) {
             throw new RuntimeException(
-                sprintf('Error "%s" while executing query "%s"', $e->getMessage(), $sql),
+                sprintf('Error "%s" while executing query "%s"', $message, $sql),
                 $e->getCode(),
                 $e,
             );
@@ -52,6 +57,6 @@ class ExceptionHandler
         if ($e instanceof ExceptionInterface) {
             throw $e;
         }
-        throw new SnowflakeDbAdapterException($e->getMessage(), $e->getCode(), $e);
+        throw new SnowflakeDbAdapterException($message, $e->getCode(), $e);
     }
 }
