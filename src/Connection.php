@@ -62,7 +62,7 @@ class Connection
                 }
             } catch (Throwable $e) {
                 // try again if it is a failed rest request
-                if (stristr($e->getMessage(), 'S1000') !== false) {
+                if (ConnectErrorClassifier::isTransient($e->getMessage())) {
                     $attemptNumber++;
                     if ($attemptNumber > $maxBackoffAttempts) {
                         throw new SnowflakeDbAdapterException(
