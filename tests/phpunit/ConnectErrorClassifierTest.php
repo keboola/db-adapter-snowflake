@@ -31,6 +31,10 @@ class ConnectErrorClassifierTest extends TestCase
                 . ' SQL state 28000 in SQLConnect',
                 true,
             ],
+            'ODBC 4 login timeout (host refuses or does not answer)' => [
+                self::ODBC4_PREFIX . 'Failed to login: login timed out after 8s, SQL state S1T00 in SQLConnect',
+                true,
+            ],
             'ODBC 3 failed REST request' => [
                 'odbc_connect(): SQL error: Failed to connect to the server. HTTP response code: 503,'
                 . ' SQL state S1000 in SQLConnect',

@@ -20,9 +20,18 @@ class ConnectErrorClassifier
     private const ODBC4_SQL_STATE = 'SQL state 28000';
     private const ODBC4_TRANSPORT_FAILURE = 'HTTP request failed';
 
+    // ODBC 4.x reports a login that did not finish within Login_timeout (host refuses or does not
+    // answer) as "Failed to login: login timed out after 8s, SQL state S1T00". ODBC 3.x reported
+    // the same situation as S1000 and retried it.
+    private const ODBC4_LOGIN_TIMEOUT = 'SQL state S1T00';
+
     public static function isTransient(string $message): bool
     {
         if (stripos($message, self::ODBC3_TRANSIENT) !== false) {
+            return true;
+        }
+
+        if (str_contains($message, self::ODBC4_LOGIN_TIMEOUT)) {
             return true;
         }
 
