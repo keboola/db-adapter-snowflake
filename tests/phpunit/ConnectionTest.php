@@ -158,4 +158,48 @@ class ConnectionTest extends TestCase
 
         $this->assertEquals('{"runId":"runIdValue"}', $queries[0]['QUERY_TAG']);
     }
+
+    public function testRetriesLoginTransportFailure(): void
+    {
+        // An unresolvable host makes driver 4.x fail with "HTTP request failed after retries",
+        // SQL state 28000. Every retry sleeps once before the next attempt.
+        SleepRecorder::$calls = [];
+        $message = $this->connectAndGetError([
+            'host' => 'myorg-my_account.privatelink.snowflakecomputing.com',
+            'user' => 'probe',
+            'password' => 'probe',
+            'maxBackoffAttempts' => 2,
+        ]);
+
+        $this->assertStringContainsString('HTTP request failed', $message);
+        $this->assertSame([2, 4], SleepRecorder::$calls);
+    }
+
+    public function testDoesNotRetryLoginError(): void
+    {
+        // Wrong credentials are SQL state 28000 too, but a server login error: no retry.
+        SleepRecorder::$calls = [];
+        $message = $this->connectAndGetError([
+            'host' => getenv('SNOWFLAKE_HOST'),
+            'user' => 'NONEXISTENT_DB_ADAPTER_PROBE_USER',
+            'password' => 'wrong',
+            'maxBackoffAttempts' => 5,
+        ]);
+
+        $this->assertStringContainsString('Incorrect username or password was specified', $message);
+        $this->assertSame([], SleepRecorder::$calls);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function connectAndGetError(array $options): string
+    {
+        try {
+            new Connection($options);
+        } catch (SnowflakeDbAdapterException $e) {
+            return $e->getMessage();
+        }
+        $this->fail('Connection was expected to fail');
+    }
 }
